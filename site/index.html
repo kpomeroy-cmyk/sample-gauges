@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blood sample gauges</title>
+<meta name="description" content="Blood samples received, expected and processed, against the usual range for each weekday.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Blood samples</h1>
+    <p id="summary" role="status">Loading readings…</p>
+  </header>
+  <section class="cluster" id="cluster" aria-label="Today's gauges"></section>
+  <section class="weekdays" id="weekdays" hidden>
+    <h2>Average throughput by weekday</h2>
+    <p>Samples per hour, most recent reading for each day</p>
+    <div class="row" id="week"></div>
+  </section>
+  <footer id="footer" hidden>
+    <ul class="key">
+      <li><i class="ok"></i>Usual range</li>
+      <li><i class="near"></i>Just outside</li>
+      <li><i class="out"></i>Well outside</li>
+    </ul>
+    <p id="note"></p>
+  </footer>
+</main>
+</body>
+</html>
