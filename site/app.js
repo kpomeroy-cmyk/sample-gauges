@@ -42,7 +42,7 @@ function scaleFor(g, decimals = 0) {
 function odometer(value, small, decimals = 0) {
   const raw = decimals ? Number(value).toFixed(decimals) : String(value).padStart(small ? 2 : 3, "0");
   const chars = [...raw];
-  const w = small ? 17 : 14;
+  const w = small && chars.length < 3 + (decimals ? 1 : 0) ? 17 : 14;
   const h = small ? 25 : 20;
   const dotW = small ? 8 : 7;
   const widths = chars.map((c) => (c === "." ? dotW : w));
@@ -91,7 +91,7 @@ function dial(g, { id, label, unit, small, decimals = 0 }) {
     <circle cx="100" cy="100" r="90" fill="#2a2f2d"/>
     <circle cx="100" cy="100" r="87.5" fill="url(#f${id})"/>
     ${bands}${ticks}
-    ${small ? "" : `<text x="100" y="76" font-size="9.5" fill="#1b1d1c">${unit}</text>`}
+    ${small ? "" : `<text x="100" y="125" font-size="9.5" fill="#1b1d1c">${unit}</text>`}
     ${odometer(g.value, small, decimals)}
     <g class="needle" data-id="${id}" data-to="${angle(g.value)}" style="transform:rotate(${shown.get(id) ?? START}deg)">
       <path d="M97.6 118 99 30 100 24 101 30 102.4 118Z" fill="#b3261e"/>
