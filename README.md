@@ -1,6 +1,6 @@
 # Blood sample gauges
 
-A public dashboard of classic car gauges for blood samples expected, samples received and average throughput.
+A public dashboard of classic car gauges for blood samples expected, samples received, samples completed per day and average processing time in days.
 
 **It currently shows sample data.** To connect a real source, replace `read` in `scripts/source.mjs` and set `isSampleData` to `false`.
 
@@ -16,7 +16,7 @@ It then republishes every hour. GitHub pauses this schedule after 60 days with n
 
 Edit `settings.json`:
 
-- `timezone` and `labOpensAt`: the lab's timezone and opening time
+- `timezone`: the lab's timezone (for example `America/Chicago`)
 - `updateTimes`: when each reading is due
 - `historyWeeks`: how many past weeks set the usual range
 - `expectedSpread` and `warningSpread`: how far from the middle of past readings the green and amber bands reach

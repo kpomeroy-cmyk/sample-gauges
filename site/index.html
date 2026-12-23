@@ -16,10 +16,15 @@
     <p id="summary" role="status">Loading readings…</p>
   </header>
   <section class="cluster" id="cluster" aria-label="Today's gauges"></section>
-  <section class="weekdays" id="weekdays" hidden>
-    <h2>Average throughput by weekday</h2>
-    <p>Samples per hour, most recent reading for each day</p>
-    <div class="row" id="week"></div>
+  <section class="weekdays" id="weekdays-completed" hidden>
+    <h2>Samples completed by weekday</h2>
+    <p>Total samples completed per day, most recent reading for each day</p>
+    <div class="row" id="week-completed"></div>
+  </section>
+  <section class="weekdays" id="weekdays-time" hidden>
+    <h2>Average processing time by weekday</h2>
+    <p>Days per sample, most recent reading for each day</p>
+    <div class="row" id="week-time"></div>
   </section>
   <footer id="footer" hidden>
     <ul class="key">

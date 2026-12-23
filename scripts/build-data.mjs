@@ -5,6 +5,7 @@ import { isSampleData, read } from "./source.mjs";
 import { addDays, latestSlot, nextSlot, toInstant, weekday } from "./time.mjs";
 
 const root = new URL("../", import.meta.url);
+const DECIMALS = { processingTime: 1 };
 
 async function reading(metric, slot, settings) {
   const weeks = Array.from({ length: settings.historyWeeks }, (_, i) => settings.historyWeeks - i);
@@ -12,8 +13,18 @@ async function reading(metric, slot, settings) {
     weeks.map((w) => read(metric, { ...slot, date: addDays(slot.date, -7 * w) }, settings)),
   );
   const value = await read(metric, slot, settings);
-  const range = rangeFromHistory(history, settings);
+  const range = rangeFromHistory(history, settings, DECIMALS[metric] ?? 0);
   return { ...slot, weekday: weekday(slot.date), value, ...range, status: statusOf(value, range) };
+}
+
+async function weekFor(metric, latest, settings) {
+  const times = settings.updateTimes[metric];
+  const week = [latest];
+  for (let back = 1; back < 7; back++) {
+    week.push(await reading(metric, { date: addDays(latest.date, -back), time: times.at(-1) }, settings));
+  }
+  const mondayFirst = (d) => (d.weekday + 6) % 7;
+  return week.sort((a, b) => mondayFirst(a) - mondayFirst(b));
 }
 
 export async function buildData(now, settings) {
@@ -28,14 +39,10 @@ export async function buildData(now, settings) {
     };
   }
 
-  const times = settings.updateTimes.throughput;
-  const latest = gauges.throughput;
-  const week = [latest];
-  for (let back = 1; back < 7; back++) {
-    week.push(await reading("throughput", { date: addDays(latest.date, -back), time: times.at(-1) }, settings));
-  }
-  const mondayFirst = (d) => (d.weekday + 6) % 7;
-  week.sort((a, b) => mondayFirst(a) - mondayFirst(b));
+  const week = {
+    samplesCompleted: await weekFor("samplesCompleted", gauges.samplesCompleted, settings),
+    processingTime: await weekFor("processingTime", gauges.processingTime, settings),
+  };
 
   return {
     sample: isSampleData,

@@ -6,7 +6,7 @@ import { rangeFromHistory, statusOf } from "../scripts/ranges.mjs";
 import { latestSlot, nextSlot, toInstant } from "../scripts/time.mjs";
 
 const settings = JSON.parse(await readFile(new URL("../settings.json", import.meta.url), "utf8"));
-const tz = "America/New_York";
+const tz = "America/Chicago";
 const three = ["08:00", "13:00", "18:00"];
 
 test("range follows history and ignores one unusual week", () => {
@@ -33,27 +33,38 @@ test("status at each boundary", () => {
 });
 
 test("slots roll over midnight in the lab's timezone", () => {
-  assert.deepEqual(latestSlot(new Date("2026-12-23T19:00:00Z"), three, tz), { date: "2026-12-23", time: "13:00" });
-  assert.deepEqual(latestSlot(new Date("2026-12-23T10:00:00Z"), three, tz), { date: "2026-12-22", time: "18:00" });
+  assert.deepEqual(latestSlot(new Date("2026-12-23T20:00:00Z"), three, tz), { date: "2026-12-23", time: "13:00" });
+  assert.deepEqual(latestSlot(new Date("2026-12-23T11:00:00Z"), three, tz), { date: "2026-12-22", time: "18:00" });
   assert.deepEqual(nextSlot({ date: "2026-12-31", time: "18:00" }, three), { date: "2027-01-01", time: "08:00" });
 });
 
 test("slot times respect daylight saving", () => {
-  assert.equal(toInstant("2026-07-01", "08:00", tz).toISOString(), "2026-07-01T12:00:00.000Z");
-  assert.equal(toInstant("2026-12-01", "08:00", tz).toISOString(), "2026-12-01T13:00:00.000Z");
-  assert.equal(toInstant("2026-03-08", "08:00", tz).toISOString(), "2026-03-08T12:00:00.000Z");
+  assert.equal(toInstant("2026-07-01", "08:00", tz).toISOString(), "2026-07-01T13:00:00.000Z");
+  assert.equal(toInstant("2026-12-01", "08:00", tz).toISOString(), "2026-12-01T14:00:00.000Z");
+  assert.equal(toInstant("2026-03-08", "08:00", tz).toISOString(), "2026-03-08T13:00:00.000Z");
 });
 
-test("three readings a day for two gauges, one for the other", async () => {
-  const seen = { samplesExpected: new Set(), samplesReceived: new Set(), throughput: new Set() };
-  for (let h = 11; h < 29; h++) {
+test("decimal ranges work for processing time in days", () => {
+  const r = rangeFromHistory([2.0, 2.1, 1.9, 2.0, 2.2, 1.8], settings, 1);
+  assert.ok(r.warnLow < r.low && r.low < 2.0 && r.high > 2.0 && r.warnHigh > r.high);
+});
+
+test("three readings a day for three gauges, one for expected", async () => {
+  const seen = {
+    samplesExpected: new Set(),
+    samplesReceived: new Set(),
+    samplesCompleted: new Set(),
+    processingTime: new Set(),
+  };
+  for (let h = 12; h < 30; h++) {
     const { gauges } = await buildData(new Date(Date.UTC(2026, 11, 23, h, 30)), settings);
     for (const k in seen) if (gauges[k].date === "2026-12-23") seen[k].add(gauges[k].time);
   }
-  assert.deepEqual(Object.values(seen).map((s) => s.size), [1, 3, 3]);
+  assert.deepEqual(Object.values(seen).map((s) => s.size), [1, 3, 3, 3]);
 });
 
-test("week has each weekday once, Monday first", async () => {
-  const { week } = await buildData(new Date("2026-12-23T19:00:00Z"), settings);
-  assert.deepEqual(week.map((d) => d.weekday), [1, 2, 3, 4, 5, 6, 0]);
+test("both weekday rows have each weekday once, Monday first", async () => {
+  const { week } = await buildData(new Date("2026-12-23T20:00:00Z"), settings);
+  assert.deepEqual(week.samplesCompleted.map((d) => d.weekday), [1, 2, 3, 4, 5, 6, 0]);
+  assert.deepEqual(week.processingTime.map((d) => d.weekday), [1, 2, 3, 4, 5, 6, 0]);
 });
